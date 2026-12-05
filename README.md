@@ -9,7 +9,7 @@ A student-led project to design and verify a GPU in RTL. The goal is to render *
 
 ## Features and Goals
 
-- FPGA-based GPU with a target of 1% lows of at least 30 fps at 720p.
+- FPGA-based GPU with a target of 1% lows of at least 30 fps at 720p running early 2010s level games.
 - Module-level and integrated GPU testbenches before FPGA implementation.
 - Synthesis, implementation, and bitstream generation in Vivado.
 - Hardware validation with a physical monitor connected over VGA.
