@@ -1,0 +1,43 @@
+CAPI=2:
+name: "student_gpu:rtl:KERES_top_level:1.0.0"
+description: "KERES GPU top-level RTL and Verilator verification targets"
+
+filesets:
+  rtl:
+    files:
+      - source/KERES_top_level.sv
+    file_type: systemVerilogSource
+
+  tb:
+    files:
+      - testbench/tb_KERES_top_level.sv
+    file_type: systemVerilogSource
+
+targets:
+  default:
+    filesets: [rtl]
+    toplevel: KERES_top_level
+
+  lint:
+    default_tool: verilator
+    filesets: [rtl]
+    toplevel: KERES_top_level
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - --timing
+          - -Wall
+
+  sim:
+    default_tool: verilator
+    filesets: [rtl, tb]
+    toplevel: tb_KERES_top_level
+    tools:
+      verilator:
+        mode: binary
+        verilator_options:
+          - --timing
+          - --assert
+          - --trace
+          - --coverage
