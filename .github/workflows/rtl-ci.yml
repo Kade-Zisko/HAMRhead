@@ -1,0 +1,30 @@
+name: RTL CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rtl-checks:
+    name: RTL lint and simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Verilator and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential verilator
+
+      - name: Lint RTL
+        run: make vlint
+
+      - name: Run testbenches
+        run: make vtest
