@@ -14,17 +14,43 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out the code
+        uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Install Verilator and build tools
+      - name: Check for changes outside Python
+        id: changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- . ':(exclude,glob)**/*.py'; then
+            echo "run_rtl=false" >> "$GITHUB_OUTPUT"
+            echo "No changes outside .py files. Skipping RTL checks."
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+            echo "run_rtl=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install tools
+        if: steps.changes.outputs.run_rtl == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential verilator
+          sudo apt-get install -y build-essential verilator python3-venv
+          python3 -m venv "$RUNNER_TEMP/rtl-tools"
+          "$RUNNER_TEMP/rtl-tools/bin/python" -m pip install fusesoc
+          echo "$RUNNER_TEMP/rtl-tools/bin" >> "$GITHUB_PATH"
 
       - name: Lint RTL
+        if: steps.changes.outputs.run_rtl == 'true'
         run: make vlint
 
-      - name: Run testbenches
+      - name: Run Verilator testbenches
+        if: steps.changes.outputs.run_rtl == 'true'
         run: make vtest
